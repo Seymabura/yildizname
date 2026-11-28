@@ -718,7 +718,7 @@ function renderOzet(c,root){
   const n=el("div","n",String(o.esmaSay)); n.appendChild(el("small",null,"kere")); es.appendChild(n); L.appendChild(es);
   const g=el("div","oz-grid");
   const blok=(ic,h,html,cls)=>{ const b=el("div","oz-b"+(cls?" "+cls:"")); const hh=el("div","h"); hh.innerHTML=OZI[ic]; hh.appendChild(document.createTextNode(h)); b.appendChild(hh); const p=el("p"); p.innerHTML=html; b.appendChild(p); g.appendChild(b); };
-  blok("ask","Aşk ve nikâh",`${e(o.ask)} <b>Nikâh vakti ${e(o.evlilikYas)}.</b> <i>${e(o.nikahNot)}.</i>`,"w c-rose");
+  blok("ask","Aşk ve nikâh",`${e(o.ask)} <b>Nikâh vakti ${e(o.evlilikYas)}.</b>${o.evlilikIkinci?` İkinci ihtimal ${e(o.evlilikIkinci)}.`:""} <i>${e(o.nikahNot)}.</i>`,"w c-rose");
   blok("es","Eşin",`${e(o.es.charAt(0).toLocaleUpperCase("tr")+o.es.slice(1))}. ${e(o.esHal)}`,"w");
   blok("cocuk","Evlât",`<b>${e(o.evlat)}</b>, ${e(o.evlatCins)}.${o.bes?" "+e(o.bes)+".":""}`);
   blok("is","Meslek",`${e(o.meslek)}.`);

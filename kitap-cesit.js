@@ -100,3 +100,48 @@ K.OZ_DIKKAT = {
 // Kalemin takıldığı yer: her bakışta haritanın başka bir inceliği öne çıkar
 K.ISARET_BASLIK = ["Bu bakışta kalem şuna takıldı","Bu sefer gözüme ilişen","Haritanda bu kez öne çıkan","Bu bakışın işareti","Yıldızların bu kez fısıldadığı"];
 })(window.KITAP);
+
+/* Aynı hükmün başka söyleyişleri: anahtar, motorun yazdığı paragrafın kendisidir.
+   Hüküm (sayı, derece) aynı kalır; yalnız yorumun bakış açısı değişir. */
+(function(K){
+"use strict";
+K.ALT = {
+ "Yıldızların tek bir büyük aşka işaret eder. Gönlün kolay açılmaz; ama açıldığında bir daha kapanmaz. Hayatında hevesler olabilir, ama 'aşk' diyebileceğin, ruhunu sarsan sevda bir kere gelir.":[
+  "Kalem tek bir büyük aşk yazar. Sen gönlünü dağıtanlardan değilsin; çok kimseyi beğenir, ama bir kimseye bağlanırsın. O bir kişi geldiğinde öncekilerin hepsi heves olduğunu anlarsın.",
+  "Senin defterinde büyük aşk bir tanedir. Geç tanır, geç inanırsın; lâkin bir kere inandığında o muhabbet ömür boyu yerinden oynamaz. Eskiler böyle gönüllere 'tek kapılı köşk' demiştir."
+ ],
+ "Yıldızların iki büyük aşka işaret eder. Birincisi gençliğinde gelir ve sana sevmeyi öğretir; ikincisi ise kalbinin olgunlaştığı yaşta gelir ve sana kalmayı öğretir. Çoğu kez birinci aşk bir ayrılıkla, ikincisi bir yuva ile mühürlenir.":[
+  "Defterinde iki büyük sevda görünür. İlki seni yakar ve pişirir; ondan kalan iz, ikinci sevdanın kıymetini bilmeni sağlar. İkincisi daha sessiz gelir, ama kalıcı olan odur.",
+  "İki büyük aşk yazılıdır: biri gönlünü açan, öbürü gönlüne yerleşen. Birincisinde kendini kaybedersin, ikincisinde kendini bulursun. Yuva çoğu kez ikincisiyle kurulur.",
+  "Yıldızlar iki büyük muhabbet gösterir. Biri hayalin, biri hakikatin aşkıdır. Hayal olan erken gelir ve bir dersle biter; hakikat olan, beklemeyi öğrendiğin yaşta kapını çalar."
+ ],
+ "Yıldızların üç büyük aşka işaret eder. Gönlün hareketli bir gönüldür. Biri ateş gibi yakar, biri su gibi serinletir, biri de toprak gibi kök saldırır. Kitaplarda böyle tâli' ehline 'muhabbet ehli' denir; ama çok sevmek çok yorulmak demektir.":[
+  "Kalem üç büyük sevda yazar. Gönlün durgun su değil, akan bir ırmaktır; her sevda seni başka bir yere taşır. Sonuncusu denize kavuşturan olur.",
+  "Üç büyük aşk görünür: ilki merak, ikincisi imtihan, üçüncüsü karar. Her biri öncekinin bıraktığı yarayı sarar; üçüncüsünde artık ne istediğini bilirsin."
+ ],
+ "Kadersel eş ihtimali kavîdir. Yıldızlar kaderinde önceden yazılmış bir karşılaşmaya işaret eder; o kimseyi gördüğünde onu daha önceden tanıyormuş gibi hissedersin.":[
+  "Kaderinde yazılı bir karşılaşma vardır ve ihtimali kuvvetlidir. O kimse çoğu kez hiç beklemediğin bir yerde, bir vesileyle karşına çıkar; ilk sözde aradaki tanışıklık hissi seni şaşırtır.",
+  "Ruh eşi ihtimalin kavîdir. Yıldızlar iki yolun önceden bağlandığını gösterir; ayrı düşseniz de yollarınız tekrar tekrar kesişir."
+ ],
+ "Kadersel eş ihtimali vardır, ama yolu doğrudan değildir. Ruh eşin, önce başka bir kapıdan geçip olgunlaştıktan sonra karşına çıkar.":[
+  "Ruh eşi ihtimali orta yerdedir. Yazılı olan kimse vardır, ama ona varan yol dolambaçlıdır; önce yanlış kapıları çalar, sonra doğru kapıyı tanırsın.",
+  "Kader bir eş gösterir, ama onu sana hazır vermez. Karşılaşma bir gecikmeyle yahut bir ayrılığın ardından gelir; o zaman beklemenin hikmetini anlarsın."
+ ],
+ "Yıldızların kadersel eşten çok, emekle kurulan bir bağa işaret eder. Senin için ruh eşi bulunan değil, birlikte inşa edilen bir şeydir; zamanla ruhun ona kenetlenir.":[
+  "Senin haritanda kadersel bir karşılaşmadan çok, sabırla örülen bir bağ görünür. Sevgin ilk bakışta değil, yıllar içinde büyür; tuğla tuğla kurulan bir ev gibi.",
+  "Ruh eşini bulmazsın, onu yaparsın. Yıldızların emeğe ve vefaya meyleder; beraber geçirilen zor günler, sizi ruh eşi kılar."
+ ],
+ "Evliliğin huzur tarafına meyleder. İzdivaç hanende hayırlı yıldızlar hâkim, tabiatın ile eşinin tabiatı birbirini besler. Darlıklar olur ama yuvanı sarsmaz.":[
+  "Yuvan huzura meyillidir. Eşinle tabiatlarınız birbirini tamamlar; biri yorulduğunda öbürü taşır. Gelen darlık, kapıdan girip pencereden çıkar.",
+  "Evlilik tarafında yıldızlar sana güler. Sofranda bereket, evinde sükûn bulunur; kavga olsa da gece yatmadan barışılır."
+ ],
+ "Evliliğin hem huzur hem imtihan taşır. Bazı yıllar bal gibi, bazı yıllar zehir gibi geçer. Ama sabredilirse imtihanlardan sonra gelen huzur, öncekinden derin olur.":[
+  "Yuvan orta hâllidir: ne hep bahar ne hep kış. İmtihanlı yıllar gelir, ama her imtihan bağı biraz daha sağlamlaştırır.",
+  "Evliliğinde iniş ve çıkış birlikte yazılıdır. Zor yıllar, aranızdaki muhabbetin ne kadar derin olduğunu gösteren yıllardır; sabreden kazanır."
+ ],
+ "Evliliğin çetin bir yolu vardır. Yıldızlar izdivaç tarafında ağır düşmüştür. Bu, evliliğin yürümeyeceği demek değildir; ama yürümesi için iki tarafın da kendinden vazgeçmesi gerekir.":[
+  "İzdivaç tarafın ağır yıldızların gölgesindedir. Bu bir hüküm değil bir uyarıdır: yuva, iki tarafın da gururunu kapıda bırakmasıyla ayakta kalır.",
+  "Evlilik yolun dik bir yokuştur. Yokuş yorar ama tepeye çıkaranı da yüceltir; birbirinize sabır gösterirseniz bu yuva, kolay kurulanlardan daha sağlam olur."
+ ]
+};
+})(window.KITAP);

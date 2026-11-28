@@ -299,7 +299,25 @@ function oku(c, ctx){
   ruhPuan = oyna(ruhPuan, 0, 4, 0.15);
   const huzurD = oyna(huzur<=-1?0:huzur<=1?1:2, 0, 2, 0.15);
   const esElem = K.UNSUR[top].tamamlayan;
-  const esHarfler = (()=>{ const pool=[...new Set([...ES_HARF[esElem], ...ES_HARF[yediEl]])]; const out=[]; while(out.length<3&&pool.length) out.push(pool.splice(Math.floor(Rh()*pool.length),1)[0]); return out; })();
+  // Eşin harfleri: haritadan puanlanan yedi harflik bir havuz; her bakışta puanına göre ikisi yahut üçü öne çıkar
+  const HARF28 = ["Elif","Be","Cim","Dal","He","Vav","Ze","Ha","Tı","Ye","Kef","Lâm","Mim","Nun","Sin","Ayn","Fe","Sad","Kaf","Re","Şın","Te","Se","Hı","Zel","Dad","Zı","Gayn"];
+  const HARF_UNSUR = {Ateş:["Elif","He","Mim","Fe","Şın"],Toprak:["Be","Vav","Ye","Nun","Sad","Te"],Hava:["Cim","Ze","Kef","Sin","Kaf"],Su:["Dal","Ha","Lâm","Ayn","Re"]};
+  const NADIR = ["Tı","Se","Hı","Zel","Dad","Zı","Gayn"];
+  const menzilHarf = lon => HARF28[Math.floor((((lon%360)+360)%360)/(360/28))];
+  const harfPuan = {}, harfSebep = {};
+  const ekleH = (h,p,sb) => { if(!h||NADIR.includes(h)||!TR_KARSILIK[h]) return; harfPuan[h]=(harfPuan[h]||0)+p; (harfSebep[h]=harfSebep[h]||[]).push([p,sb]); };
+  HARF_UNSUR[esElem].forEach(h=>ekleH(h,2,`senin galip unsurunu tamamlayan ${esElem.toLocaleLowerCase("tr")} tabiatının harfidir`));
+  HARF_UNSUR[yediEl].forEach(h=>ekleH(h,2,`yedinci hânenin ${yediEl.toLocaleLowerCase("tr")} tabiatına uyar`));
+  if(venus.bi!=null) HARF_UNSUR[BURC[venus.bi][2]].forEach(h=>ekleH(h,1,`Zühre'nin durduğu ${BURC[venus.bi][0]} burcunun tabiatındandır`));
+  if(venus.lon!=null) ekleH(menzilHarf(venus.lon),3,"Zühre'nin doğduğun ânda durduğu menzilin harfidir");
+  if(G[yedinciSahip]) ekleH(menzilHarf(G[yedinciSahip].lon),3,`izdivaç hânesinin sâhibi ${PAD(yedinciSahip)} yıldızının durduğu menzilin harfidir`);
+  const harfHavuz = (()=>{ const k=Object.keys(harfPuan); for(let i=k.length-1;i>0;i--){ const j=Math.floor(Rh()*(i+1)); [k[i],k[j]]=[k[j],k[i]]; } const tr=h=>TR_KARSILIK[h].split(/[ ,]/)[0], gor=new Set(); return k.sort((a,b)=>harfPuan[b]-harfPuan[a]).filter(h=>!gor.has(tr(h))&&gor.add(tr(h))).slice(0,7); })();
+  const esHarfler = (()=>{ const pool=harfHavuz.slice(), out=[], n=R()<0.5?2:3;
+    while(out.length<n && pool.length){ const top=pool.reduce((a,h)=>a+harfPuan[h],0); let x=R()*top, i=0; for(;i<pool.length-1;i++){ x-=harfPuan[pool[i]]; if(x<0) break; } out.push(pool.splice(i,1)[0]); }
+    return out; })();
+  const harfSebebi = h => harfSebep[h].sort((a,b)=>b[0]-a[0]).map(x=>x[1]).slice(0, 1+(R()<0.5?1:0)).join(" ve ");
+  const harfGerekce = () => { const g=[]; esHarfler.forEach(h=>{ const sb=harfSebebi(h), o=g.find(x=>x.sb===sb); if(o) o.h.push(h); else g.push({sb,h:[h]}); });
+    return g.map(x=>x.h.length>1 ? `${x.h.join(" ile ")} ${x.sb.replace(/harfidir/g,"harfleridir").replace(/tabiatındandır/g,"tabiatındandır")}` : `${x.h[0]} ${x.sb}`).join("; "); };
   const ayrilikSebep = {Mirrih:"ani bir öfke, sert sözler ve inatlaşma",Zuhal:"soğukluk, uzun suskunluklar, maddi darlık yahut aile büyüklerinin baskısı",Utarid:"söz taşıyanlar, yanlış anlaşılmalar ve dedikodu",Kamer:"hislerin gelgiti ve ailelerin evliliğe karışması",Zuhre:"kıskançlık ve gözün başka güzelliklere kayması",Sems:"gurur ve kimin haklı olduğu kavgası",Musteri:"ölçüsüz harcama yahut inanç ve hayat görüşü farkı"}[yedinciSahip];
   let ilkYas = zuhal7 ? [27,31] : {Ateş:[20,24],Hava:[21,25],Su:[22,26],Toprak:[24,28]}[top].slice();
   const kay = Math.max(-2, Math.min(4, T_gec.puan));
@@ -307,6 +325,14 @@ function oku(c, ctx){
   ilkYas = [ilkYas[0]+kay+oyn, ilkYas[1]+kay+oyn+gen];
   if(zuhal7 && ilkYas[0]<26){ ilkYas=[26, Math.max(ilkYas[1],29)]; }
   const zuhalGec = zuhal7 || T_gec.puan>=2;
+  // Nikâh için ikinci ihtimal: intihâ, Müşterî ve Zühal dönüşleri
+  const ikinciYas = (()=>{ const simdi=Math.floor(yasF), ad=[];
+    const uygun = y => y>=Math.max(18,simdi,ilkYas[0]-6) && y<=Math.min(45,ilkYas[1]+8) && (y<ilkYas[0]-1 || y>ilkYas[1]+1) && !ad.some(a=>a.y===y);
+    for(let y=18;y<=45;y++){ if(y%12===6 && uygun(y)) ad.push({y,w:3,s:"o yaşta intihâ yedinci hâneye, yani izdivaç hânesine ulaşır"}); }
+    for(let y=18;y<=45;y++){ if(y%12===4 && uygun(y)) ad.push({y,w:2,s:"o yaşta intihâ beşinci hâneye, yani gönül hânesine ulaşır"}); }
+    [1,2,3].forEach(n=>{ const y=Math.round(11.86*n); if(uygun(y)) ad.push({y,w:SAD.Musteri+1+(varMi("Musteri")?1:0),s:"o yaşta Müşterî doğduğun ândaki yerine döner; akit ve bolluk yılıdır"}); });
+    if(uygun(30)) ad.push({y:30,w:zuhalGec?3:1,s:"o yaşta Zühal devrini tamamlar; geciken işler o yıl mühürlenir"});
+    if(!ad.length) return null; const t=ad.reduce((a,x)=>a+x.w,0); let x=R()*t; for(const a of ad){ x-=a.w; if(x<0) return a; } return ad[ad.length-1]; })();
   const gecGerekce = (zuhal7?["Zühal'in izdivaç hânesinde oturması"]:[]).concat(T_gec.gerekce);
   S.push({id:"evlilik", title:"Evlilik ve Aşk", subs:[
    {h:"Evlilik Tâli'i", p:P(
@@ -325,7 +351,8 @@ function oku(c, ctx){
    )},
    {h:"Eşinin Karakteri, Baskın Harfleri ve Bedenî Hâli", p:P(
      yedi.es,
-     `Eşinin isminde ağır basması muhtemel harfler ${esHarfler.map(h=>`${h} (${TR_KARSILIK[h]})`).join(", ")} harfleridir. Bunlar ${esElem.toLocaleLowerCase("tr")} ve ${yediEl.toLocaleLowerCase("tr")} tabiatının harfleridir. Bu harflerden biri ismin başında yahut içinde birkaç kez geçebilir.`,
+     `Eşinin isminde ağır basabilecek harfler için haritandan yedi harflik bir havuz çıkar: ${harfHavuz.map(h=>`${TR_KARSILIK[h].split(/[ ,]/)[0]} (${h})`).join(", ")}. Bu havuz sabittir; her bakışta içinden puanı ağır olanlar öne çıkar.`,
+     `Bu bakışta kalem ${esHarfler.map(h=>`${h} (${TR_KARSILIK[h]})`).join(", ")} harflerinde durdu. ${harfGerekce()}. Bu harflerden biri ismin başında yahut içinde birkaç kez geçebilir.`,
      `${K.UNSUR[esElem].sima}`
    )},
    {h:"Evliliğin Huzurlu mu Çetin mi Olacağı", p:P(
@@ -343,6 +370,7 @@ function oku(c, ctx){
    )},
    {h:"Evlilik Zamanına Dair Dönem Yorumları", p:P(
      `Zühre devri, yani sevginin yaşı, kadîm kitaplarda on dört ile yirmi iki arası sayılır; Şems devri ise yirmi iki ile kırk bir arasıdır. Senin için nikâha en açık dönem ${ilkYas[0]} ile ${ilkYas[1]} yaşları arasıdır.${gecGerekce.length?` Bu hükmün dayanakları şunlardır: ${gecGerekce.join("; ")}. Hepsi tartıldığında ${T_gec.puan+(zuhal7?3:0)>0?"bunlar nikâhı geciktirir":T_gec.puan+(zuhal7?3:0)<0?"bunlar nikâhı öne çeker":"bunlar birbirini dengeler"}.`:` Harflerinin tabiatı bu yaşları gösterir; yıldızlardan buna engel yahut acele işareti yoktur.`}`,
+     ikinciYas && (ikinciYas.y<ilkYas[0] ? `${pick(["İkinci bir ihtimal de vardır, ve daha erkendir:","Kalem bir de erken kapı gösterir:"])} ${ikinciYas.y} yaşı. Çünkü ${ikinciYas.s}. O yıl gelen bir teklif ${zuhalGec?"çoğu kez bir sınav olur; kabul edilirse sabır ister":"geri çevrilmemelidir"}.` : `${pick(["İkinci ihtimal","Birinci dönem geçerse ikinci ihtimal","Kalemin gösterdiği ikinci kapı"])} ${ikinciYas.y} yaşıdır. Çünkü ${ikinciYas.s}. Bu yaş, birinci dönemde başlayan bir bağın nikâhla mühürlenmesine de işaret edebilir.`),
      zuhalGec ? "Kaderinde Zühal'in eli olduğundan evlilik gecikebilir. Zühal'in devri yirmi dokuz ile otuz yaşları arasında tamamlanır; bu yaşlar senin için bir dönüm noktasıdır ve çoğu kez kalıcı bir bağ bu devrin ardından kurulur." : `Bu dönem geçerse, Müşterî'nin on iki yıllık devri yirmi dört ve otuz altı yaşlarını da hayırlı kılar.`,
      `Evlilik için en uğurlu gün Cuma, en uğurlu saat Zühre saatidir. ${isimY.gun} günü de senin isminin yıldızının günü olduğundan hayırlı sayılır.`
    )},
@@ -440,7 +468,7 @@ function oku(c, ctx){
       const key = BOL[sec.id]||"genel";
       const baglac = karistir((K.BAGLAC||[]).slice());
       sec.subs.forEach(sub=>{
-        let p = sub.p.filter(Boolean);
+        let p = sub.p.filter(Boolean).map(t=>K.ALT&&K.ALT[t]&&R()<0.75?pick(K.ALT[t]):t);
         if(sub.sabit){ sub.p = p.map(t=>sinonim(t)); return; }
         // 1) seçki: uzun bahislerde hüküm taşımayan bir paragraf bazen dinlendirilir
         if(p.length>=4 && R()<0.6){ const aday=p.map((t,i)=>i).filter(i=>i>0&&!hukumlu(p[i])&&!(p[i+1]&&baglidir(p[i+1]))); if(aday.length){ p.splice(aday[Math.floor(R()*aday.length)],1); } }
@@ -492,7 +520,7 @@ function oku(c, ctx){
     oz: `${disi ? disi+", için" : "İçin"} ${c.moonSign[1]} gibi ${SIFAT[c.moonSign[0]]}. ${pick(K.OZ_UNSUR[top]||[UNSUR_OZ[top]])}`,
     imtihan: pick(K.OZ_IMT).replace("{x}", IMT[c.isimYildiz]),
     ask: `${["","Tek","İki","Üç"][ask]} büyük aşk. Ruh eşi ihtimali ${ruhPuan>=3?"kavî":ruhPuan>=2?"orta":"zayıf"}. Yuva ${["çetin","orta hâlli","huzurlu"][huzurD]} olur.`,
-    evlilikYas: `${ilkYas[0]}–${ilkYas[1]} yaş arası`,
+    evlilikYas: `${ilkYas[0]}–${ilkYas[1]} yaş arası`, evlilikIkinci: ikinciYas ? `${ikinciYas.y} yaşı` : "",
     yedi: yedi7.length ? `Yedinci hânede ${yedi7.map(g=>PAD(g.k)).join(" ve ")}` : `Eşini ${Y(yedinciSahip).ad} gösterir`,
     evlat: `${evlatStr.charAt(0).toLocaleUpperCase("tr")+evlatStr.slice(1)} evlât`, evlatCins: erkek>=2?"erkek tabiat ağır":erkek<=-2?"dişi tabiat ağır":"erkek ve dişi denk",
     bes: bes5.length ? `Beşinci hânede ${bes5.map(g=>PAD(g.k)).join(" ve ")}` : "",
@@ -506,7 +534,7 @@ function oku(c, ctx){
     huzur: ["çetin","orta hâlli","huzurlu"][huzurD],
     askSay: ask,
     nikahNot: zuhal7 ? "Yedinci hânede Zühal: aşk erken, nikâh geç ama sağlam" : T_gec.puan>=2 ? "Zühal'in eli nikâhı biraz geciktirir" : T_gec.puan<=-1 ? "Zühre'nin kuvveti nikâhı kolaylaştırır" : "Nikâhın önünde büyük bir engel yok",
-    es: `${esElem.toLocaleLowerCase("tr")} tabiatlı; isminde ${esHarfler.map(h=>TR_KARSILIK[h].split(/[ ,]/)[0]).join(", ")} harfleri ağır basar`,
+    es: `${esElem.toLocaleLowerCase("tr")} tabiatlı; isminde ${pick(["bu bakışta","bu sefer","en çok"])} ${esHarfler.map(h=>TR_KARSILIK[h].split(/[ ,]/)[0]).join(", ")} harfleri ağır basar`,
     esHal: (yedi.es||"").split(/(?<=[.;])\s/)[0],
     gok: saatYok ? `Güneş ${c.sunSign[1]}, Ay ${c.moonSign[1]}` : `Tâli' ${c.ascSign[1]}, Güneş ${c.sunSign[1]}, Ay ${c.moonSign[1]}`,
     tali: saatYok ? null : c.ascSign[1], gunes: c.sunSign[1], ay: c.moonSign[1], menzil: c.menzil,
