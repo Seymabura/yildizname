@@ -67,6 +67,8 @@ input,button,li,label{-webkit-tap-highlight-color:transparent}
 .f input:hover{border-color:var(--line3)}
 .f input:focus{outline:none;border-color:var(--silver);box-shadow:0 0 0 3px rgba(205,212,225,.14)}
 .f input:disabled{opacity:.38}
+.f input[aria-invalid=true]{border-color:#E58A8A;box-shadow:0 0 0 3px rgba(229,138,138,.15)}
+.f input#tarih,.f input#saat{letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .f input::-webkit-datetime-edit{color:var(--moon)}
 .f input::-webkit-datetime-edit-fields-wrapper{padding:0}
 .f input::-webkit-datetime-edit-day-field,.f input::-webkit-datetime-edit-month-field,.f input::-webkit-datetime-edit-year-field,.f input::-webkit-datetime-edit-hour-field,.f input::-webkit-datetime-edit-minute-field,.f input::-webkit-datetime-edit-ampm-field{background-color:transparent!important;color:var(--moon)!important}
@@ -376,8 +378,8 @@ body{background:
           <div class="f"><label for="anne">Annenin adı</label><input id="anne" name="anne" required autocomplete="off" placeholder="Fatma"></div>
         </div>
         <div class="row2">
-          <div class="f"><label for="tarih">Doğum tarihi</label><input id="tarih" name="tarih" type="date" required min="1900-01-01" max="2030-12-31"></div>
-          <div class="f"><label for="saat">Doğum saati</label><input id="saat" name="saat" type="time" required></div>
+          <div class="f"><label for="tarih">Doğum tarihi</label><input id="tarih" name="tarih" type="text" inputmode="numeric" autocomplete="off" required maxlength="10" placeholder="GG.AA.YYYY"></div>
+          <div class="f"><label for="saat">Doğum saati</label><input id="saat" name="saat" type="text" inputmode="numeric" autocomplete="off" required maxlength="5" placeholder="SS:DD"></div>
         </div>
         <label class="check"><input type="checkbox" id="saatYok"> <span>Doğum saatimi bilmiyorum</span></label>
         <div class="f ac">
@@ -812,7 +814,7 @@ function drawList(){ yerList.textContent=""; const q=fold(yerIn.value);
   if(act>=0) yerIn.setAttribute("aria-activedescendant","yer-o"+act);
   yerList.hidden=false; yerIn.setAttribute("aria-expanded",String(!!hits.length)); }
 function offsetYaz(tz){
-  let ts=Date.now(), dogum=false; const t=$("tarih").value, s=$("saatYok").checked?"12:00":$("saat").value;
+  let ts=Date.now(), dogum=false; const t=isoTarih(), s=$("saatYok").checked?"12:00":isoSaat();
   if(t){ const [y,mo,d]=t.split("-").map(Number), [h,mi]=(s||"12:00").split(":").map(Number); try{ ts=zonedToUtc(y,mo,d,h,mi,tz); dogum=true; }catch(e){} }
   let o; try{ o=tzOffsetMs(ts,tz)/60000; }catch(e){ return tz; }
   const sg=o<0?"−":"+", a=Math.abs(o), hh=Math.floor(a/60), mm=a%60;
@@ -837,7 +839,18 @@ yerIn.addEventListener("keydown",ev=>{ if(yerList.hidden||!hits.length) return;
   else if(ev.key==="Enter"&&act>=0){ ev.preventDefault(); pick(act); }
   else if(ev.key==="Escape"){ closeList(); } });
 yerSil.addEventListener("click",()=>{ clearYer(); yerIn.focus(); });
-$("tarih").addEventListener("change",drawKart); $("saat").addEventListener("change",drawKart);
+// Tarih ve saat: elle yazılan GG.AA.YYYY ve SS:DD, noktalar kendiliğinden konur
+function maske(el,parca,ayrac){ const pos=el.selectionStart??el.value.length, once=el.value.slice(0,pos).replace(/\D/g,"").length; const d=el.value.replace(/\D/g,"").slice(0,parca.reduce((a,b)=>a+b,0)); let o="",i=0;
+  parca.forEach((n,k)=>{ const p=d.slice(i,i+n); if(!p) return; o+=(k?ayrac:"")+p; i+=n; }); el.value=o; el.removeAttribute("aria-invalid");
+  let c=0,n=0; while(c<o.length&&n<once){ if(/\d/.test(o[c])) n++; c++; } if(document.activeElement===el) el.setSelectionRange(c,c); }
+function isoTarih(){ const m=$("tarih").value.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/); if(!m) return ""; const g=+m[1],a=+m[2],y=+m[3];
+  const dt=new Date(Date.UTC(y,a-1,g)); if(y<1900||y>2030||dt.getUTCMonth()!==a-1||dt.getUTCDate()!==g) return "";
+  return `${y}-${String(a).padStart(2,"0")}-${String(g).padStart(2,"0")}`; }
+function isoSaat(){ const m=$("saat").value.match(/^(\d{1,2}):(\d{2})$/); if(!m||+m[1]>23||+m[2]>59) return ""; return `${m[1].padStart(2,"0")}:${m[2]}`; }
+$("tarih").addEventListener("input",e=>{ maske(e.target,[2,2,4],"."); if(isoTarih()) drawKart(); });
+$("saat").addEventListener("input",e=>{ maske(e.target,[2,2],":"); if(isoSaat()) drawKart(); });
+$("tarih").addEventListener("blur",e=>{ if(e.target.value&&!isoTarih()) e.target.setAttribute("aria-invalid","true"); });
+$("saat").addEventListener("blur",e=>{ if(e.target.value&&!isoSaat()) e.target.setAttribute("aria-invalid","true"); });
 
 /* ---------- Saat bilinmiyor ---------- */
 $("saatYok").addEventListener("change",e=>{ const s=$("saat"); s.disabled=e.target.checked; if(e.target.checked) s.value=""; drawKart(); });
@@ -845,7 +858,7 @@ $("saatYok").addEventListener("change",e=>{ const s=$("saat"); s.disabled=e.targ
 /* ---------- Akış ---------- */
 function readForm(){ const yer=yerIn.value.trim(); const saatYok=$("saatYok").checked;
   const place=chosen&&chosen.label===yer?chosen.city:(yer?firstMatch(yer):null);
-  return {ad:$("ad").value.trim(),anne:$("anne").value.trim(),tarih:$("tarih").value,saat:saatYok?"12:00":$("saat").value,saatYok,yer,place}; }
+  return {ad:$("ad").value.trim(),anne:$("anne").value.trim(),tarih:isoTarih(),saat:saatYok?"12:00":isoSaat(),saatYok,yer,place}; }
 function setStatus(t,err){ const s=$("status"); s.textContent=t; s.className=err?"status err":"status"; }
 $("f").addEventListener("submit",ev=>{ ev.preventDefault();
   const inp=readForm();
