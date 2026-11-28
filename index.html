@@ -221,6 +221,10 @@ td.ar{font-size:1.25rem}
 .reading .oz-quote{font-family:var(--f-head);font-style:italic;font-size:1.06rem;line-height:1.3;color:var(--moon);text-align:center;margin:0 4px 12px;max-width:none;position:relative}
 .oz-quote span{display:block;font-style:normal;font-family:var(--f-body);font-size:.8rem;color:var(--silver2);margin-top:4px}
 .oz-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:relative}
+.oz-isaret{margin:10px 0 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(242,203,156,.28);background:linear-gradient(135deg,rgba(242,203,156,.08),rgba(235,176,188,.06))}
+.oz-isaret small{display:block;font-size:.6rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:4px}
+.reading .oz-isaret ul{margin:0;padding:0 0 0 1rem;max-width:none}
+.reading .oz-isaret li{font-size:.8rem;line-height:1.42;color:var(--text);margin:3px 0}
 .oz-b{border:1px solid var(--line);border-radius:14px;padding:9px 10px;background:rgba(5,8,22,.5);min-width:0}
 .oz-b .h{display:flex;align-items:center;gap:6px;font-size:.6rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
 .oz-b .h svg{width:14px;height:14px;color:var(--silver)}
@@ -444,6 +448,7 @@ body{background:
 <script src="kitap-yildiz.js"></script>
 <script src="kitap-hane.js"></script>
 <script src="kitap-uslup.js"></script>
+<script src="kitap-cesit.js"></script>
 <script src="motor.js"></script>
 <script src="isimler.js"></script>
 <script src="yerler.js"></script>
@@ -707,6 +712,7 @@ function renderOzet(c,root){
   const pills=el("div","oz-pills"); [["İsim burcu",o.isimBurc.split(" (")[0],""],["Unsur",o.unsur,"u-"+o.unsur],["Yıldız",o.yildiz,""]].forEach(([k,v,cl])=>{ const d=el("div","oz-pill "+cl); d.appendChild(el("small",null,k)); d.appendChild(el("b",null,v)); pills.appendChild(d); }); L.appendChild(pills);
   const sky=el("div","oz-sky"); [["Tâli'",o.tali||"bilinmiyor"],["Güneş",o.gunes],["Ay",o.ay],["Menzil",o.menzil]].forEach(([k,v])=>{ const d=el("div"); d.appendChild(el("small",null,k)); d.appendChild(el("b",null,v)); sky.appendChild(d); }); L.appendChild(sky);
   const q=el("p","oz-quote",o.oz); q.appendChild(el("span",null,o.imtihan)); L.appendChild(q);
+  if(o.isaret&&o.isaret.length){ const w=el("div","oz-isaret"); w.appendChild(el("small",null,o.isaretBaslik)); const ul=el("ul"); o.isaret.forEach(t=>ul.appendChild(el("li",null,t))); w.appendChild(ul); L.appendChild(w); }
   if(o.agirMuhur){ const m=el("div","oz-muhur"); m.appendChild(el("small",null,"Haritanın en ağır mührü")); m.appendChild(el("b",null,o.agirMuhur)); L.appendChild(m); }
   const es=el("div","oz-esma"); const l=el("div"); l.appendChild(el("small",null,"Okunacak esmâ")); l.appendChild(el("b",null,o.esma)); if(o.esmaMana) l.appendChild(el("small",null,o.esmaMana)); es.appendChild(l);
   const n=el("div","n",String(o.esmaSay)); n.appendChild(el("small",null,"kere")); es.appendChild(n); L.appendChild(es);

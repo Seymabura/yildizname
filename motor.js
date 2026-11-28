@@ -211,7 +211,7 @@ function oku(c, ctx){
    )},
    {h:"Seyyârelerin Mevkii", p:P(
      `${giris()} doğduğun ânda yedi seyyârenin gökteki yerleri şöyleydi${saatYok?"; doğum saati bilinmediğinden hâneleri yazılmamış, yalnız burçları verilmiştir":""}:`,
-     ...gez.map(g=>`${PAD(g.k)} ${BURC[g.bi][0]} (${BURC[g.bi][1]}) burcunda, ${derece(g.lon)} derecede${g.hane?`, ${SIRA[g.hane]} hânede, yani ${K.HANE[g.hane]} hânesinde`:""}. ${K.HAL[g.hal].charAt(0).toLocaleUpperCase("tr")+K.HAL[g.hal].slice(1)}.${sevinc(g)?` Üstelik ${K.SEVINC_METIN}.`:""}${g.raci?" "+K.RACI:""}${g.hane?` ${PAD(g.k)} ${K.YILDIZ_FIIL[g.k]}.`:""}`),
+     ...gez.map(g=>`${PAD(g.k)} ${BURC[g.bi][0]} (${BURC[g.bi][1]}) burcunda, ${derece(g.lon)} derecede${g.hane?`, ${SIRA[g.hane]} hânede, yani ${K.HANE[g.hane]} hânesinde`:""}. ${K.HAL[g.hal].charAt(0).toLocaleUpperCase("tr")+K.HAL[g.hal].slice(1)}.${R()<0.65&&K.YILDIZ_UNSUR[g.k]?" "+K.YILDIZ_UNSUR[g.k][BURC[g.bi][2]]:""}${sevinc(g)?` Üstelik ${K.SEVINC_METIN}.`:""}${g.raci?" "+K.RACI:""}${g.hane?` ${PAD(g.k)} ${K.YILDIZ_FIIL[g.k]}.`:""}`),
      !saatYok && K.HAYZ[gece?"gece":"gunduz"],
      (()=>{ const agir = gez.filter(g=>g.hane&&[1,4,7,10].includes(g.hane)&&(g.k==="Zuhal"||g.k==="Mirrih"||g.hal==="vebâl"||g.hal==="hubût"));
        if(!agir.length) return "Kazık hânelerinde, yani birinci, dördüncü, yedinci ve onuncu hânelerde ağır bir yıldız bulunmaz; bu, hayatın temel direklerinin sarsılmadan durduğuna delâlet eder.";
@@ -263,6 +263,10 @@ function oku(c, ctx){
    {h:"Gizlediği Huyları", p:P(
      `Ay doğduğun ânda ${c.moonSign[0]} (${c.moonSign[1]}) burcundaydı. Ay kalbin aynasıdır; insanın gizlediği şeyi gösterir. ${KB(moonI).kalp}`,
      U.gizli
+   )},
+   {h:"Güneş ile Ay'ın Terkibi", p:P(
+     `Güneş iradeyi, Ay gönlü gösterir. Senin Güneş'in ${c.sunSign[2].toLocaleLowerCase("tr")}, Ay'ın ${c.moonSign[2].toLocaleLowerCase("tr")} tabiatlı bir burçtadır.`,
+     ...(()=>{ const a=(K.IZDIVAC[`${c.sunSign[2]}-${c.moonSign[2]}`]||[]).slice(); if(R()<0.5) a.reverse(); return R()<0.5?a:a.slice(0,1); })()
    )},
    {h:"Öfke, Sezgi, Kin ve Merhamet Yapısı", p:P(
      K.HUY.ofke[ofke], K.HUY.sezgi[sezgi], K.HUY.kin[kin], K.HUY.merhamet[merhamet],
@@ -439,11 +443,11 @@ function oku(c, ctx){
         let p = sub.p.filter(Boolean);
         if(sub.sabit){ sub.p = p.map(t=>sinonim(t)); return; }
         // 1) seçki: uzun bahislerde hüküm taşımayan bir paragraf bazen dinlendirilir
-        if(p.length>=4 && R()<0.45){ const aday=p.map((t,i)=>i).filter(i=>i>0&&!hukumlu(p[i])&&!(p[i+1]&&baglidir(p[i+1]))); if(aday.length){ p.splice(aday[Math.floor(R()*aday.length)],1); } }
+        if(p.length>=4 && R()<0.6){ const aday=p.map((t,i)=>i).filter(i=>i>0&&!hukumlu(p[i])&&!(p[i+1]&&baglidir(p[i+1]))); if(aday.length){ p.splice(aday[Math.floor(R()*aday.length)],1); } }
         // 2) sıra: ilk paragraf yerinde kalır; birbirine bağlı olmayanlar yer değiştirebilir
         if(p.length>=3 && !p.slice(1).some(baglidir) && R()<0.5){ p=[p[0], ...karistir(p.slice(1))]; }
         // 3) söyleyiş ve geçişler
-        p = p.map((t,i)=>{ t=sinonim(t); if(i>0 && !baglidir(t) && baglac.length && R()<0.2) t=`${baglac.pop()} ${t}`; return t; });
+        p = p.map((t,i)=>{ t=sinonim(t); if(i>0 && !baglidir(t) && baglac.length && R()<0.28) t=`${baglac.pop()} ${t}`; return t; });
         sub.p = p;
       });
       // 4) kadîm söz ve tavsiye: her bakışta başka
@@ -462,12 +466,31 @@ function oku(c, ctx){
   const IMT = {Zuhal:"sabır ve yalnızlık",Musteri:"bolluğu paylaşmak",Mirrih:"öfkeye hâkim olmak",Sems:"gururu eğmek",Zuhre:"gönlü ve nefsi terbiye",Utarid:"sözü ve kararı tartmak",Kamer:"değişen hâllere sabit durmak"};
   const yedi7 = hanede(7), bes5 = hanede(5);
   const disi = saatYok ? null : `Dışın ${c.ascSign[1]} gibi ${SIFAT[c.ascSign[0]]}`;
+  const isaretler = (()=>{
+    const L = [], buyuk = t => t.charAt(0).toLocaleUpperCase("tr")+t.slice(1);
+    gez.forEach(g=>{
+      if(g.hal) L.push(`${PAD(g.k)} ${BURC[g.bi][0]} burcunda ${K.HAL[g.hal].split(";")[0]}; ${["beyt","şeref"].includes(g.hal)?`${K.YILDIZ_KEY[g.k]} bahsinde elin kuvvetlidir`:`${K.YILDIZ_KEY[g.k]} bahsinde yolun uzun, emeğin çok olur`}.`);
+      if(sevinc(g)) L.push(`${PAD(g.k)} ${SIRA[g.hane]} hânede, sevinç yerindedir; ${K.HANE[g.hane]} işlerinde gönül hoşluğu bulursun.`);
+      if(g.raci) L.push(`${PAD(g.k)} doğduğunda râci' idi; ${K.YILDIZ_KEY[g.k]} işlerin dolambaçlı yoldan, ikinci denemede yerini bulur.`);
+      if(K.YILDIZ_UNSUR[g.k] && ["Kamer","Zuhre","Sems"].includes(g.k)) L.push(K.YILDIZ_UNSUR[g.k][BURC[g.bi][2]]);
+    });
+    nazarlar.slice(0,4).forEach(n=>{ const ck=K.CIFT[`${n.a}|${n.b}`]||K.CIFT[`${n.b}|${n.a}`];
+      if(ck) L.push(`${PAD(n.a)} ile ${PAD(n.b)} ${n.tur==="mukârene"?"aynı yerde buluşur":`arasında ${n.tur} nazarı vardır`}: ${ck[n.tur==="mukârene"?2:sadNazar(n)?0:1]}`); });
+    const iz = K.IZDIVAC[`${c.sunSign[2]}-${c.moonSign[2]}`]; if(iz) L.push(pick(iz).split(/(?<=\.)\s/).slice(0,2).join(" "));
+    if(!saatYok){ L.push(K.SEHM_HANE[sehmHane]); L.push(`Bu sene ${SIRA[intihaHane]} hânen açıktır; senenin sâhibi ${PAD(yilSahip)}.`); }
+    if(fidarAlt) L.push(fidarAlt.k===fidarNow.k ? `Şu an ${FAD(fidarNow.k)} devrinin en saf yıllarındasın; sen ${yasYaz(fidarAlt.son)} olana dek bu yıldızın sesi iki kat duyulur.` : `Şu an ${FAD(fidarNow.k)} devrinin içinde ${FAD(fidarAlt.k)} küçük devrindesin; sen ${yasYaz(fidarAlt.son)} olana dek bu ikisi birlikte konuşur.`);
+    L.push(`Ay doğduğun ânda ${c.menzil} menzilindeydi; bu menzilin hükmü ömrünün başında bir mühür gibi durur.`);
+    const sec = L.filter(Boolean).map(buyuk); const out = [];
+    while(sec.length && out.length<3) out.push(sec.splice(Math.floor(R()*sec.length),1)[0]);
+    return out;
+  })();
   S.ozet = {
+    isaretBaslik: pick(K.ISARET_BASLIK), isaret: isaretler,
     ad: c.inp.ad, anne: c.inp.anne, ebced: c.top,
     yazilis: c.nm.yaz.ar,
     isimBurc: `${c.isimBurc[0]} (${c.isimBurc[1]})`, unsur: top, yildiz: isimY.ad,
-    oz: `${disi ? disi+", için" : "İçin"} ${c.moonSign[1]} gibi ${SIFAT[c.moonSign[0]]}. ${UNSUR_OZ[top]}`,
-    imtihan: `Ana imtihanın ${IMT[c.isimYildiz]}.`,
+    oz: `${disi ? disi+", için" : "İçin"} ${c.moonSign[1]} gibi ${SIFAT[c.moonSign[0]]}. ${pick(K.OZ_UNSUR[top]||[UNSUR_OZ[top]])}`,
+    imtihan: pick(K.OZ_IMT).replace("{x}", IMT[c.isimYildiz]),
     ask: `${["","Tek","İki","Üç"][ask]} büyük aşk. Ruh eşi ihtimali ${ruhPuan>=3?"kavî":ruhPuan>=2?"orta":"zayıf"}. Yuva ${["çetin","orta hâlli","huzurlu"][huzurD]} olur.`,
     evlilikYas: `${ilkYas[0]}–${ilkYas[1]} yaş arası`,
     yedi: yedi7.length ? `Yedinci hânede ${yedi7.map(g=>PAD(g.k)).join(" ve ")}` : `Eşini ${Y(yedinciSahip).ad} gösterir`,
@@ -488,7 +511,7 @@ function oku(c, ctx){
     gok: saatYok ? `Güneş ${c.sunSign[1]}, Ay ${c.moonSign[1]}` : `Tâli' ${c.ascSign[1]}, Güneş ${c.sunSign[1]}, Ay ${c.moonSign[1]}`,
     tali: saatYok ? null : c.ascSign[1], gunes: c.sunSign[1], ay: c.moonSign[1], menzil: c.menzil,
     donum: [sonrakiMusteri, sonrakiZuhal].sort((x,y)=>x-y).map(x=>x===sonrakiZuhal?`${x} (Zühal devri, hesaplaşma)`:`${x} (Müşterî yılı, bolluk)`).join(" · "),
-    dikkat: ({Ateş:"Cesaretsizlik ve bekleyip durmak kısmetini bağlar.",Hava:"Derdini söyleyememek ve yardım istememek kısmetini bağlar.",Su:"Katılık ve merhametsizlik kısmetini bağlar.",Toprak:"Dağınıklık ve sabırsızlık kısmetini bağlar."})[zayif],
+    dikkat: K.OZ_DIKKAT[zayif] ? pick(K.OZ_DIKKAT[zayif]) : ({Ateş:"Cesaretsizlik ve bekleyip durmak kısmetini bağlar.",Hava:"Derdini söyleyememek ve yardım istememek kısmetini bağlar.",Su:"Katılık ve merhametsizlik kısmetini bağlar.",Toprak:"Dağınıklık ve sabırsızlık kısmetini bağlar."})[zayif],
     maden: isimY.maden,
     agirMuhur: (()=>{ const ag=gez.filter(g=>g.hane&&[1,4,7,10].includes(g.hane)&&(g.k==="Zuhal"||g.k==="Mirrih"||g.hal==="vebâl"||g.hal==="hubût")).sort((a,b)=>(b.k==="Zuhal")-(a.k==="Zuhal"))[0]; return ag?`${PAD(ag.k)} ${SIRA[ag.hane]} hânede (${K.HANE[ag.hane].split(",")[0]})`:""; })()
   };
